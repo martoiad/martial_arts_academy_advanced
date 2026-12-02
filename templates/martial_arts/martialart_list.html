@@ -22,13 +22,21 @@
                 </a>
             </h3>
 
-            {% with image_path=martial_art.name|martial_art_image %}
+            {% if martial_art.image %}
                 <img
-                        src="{% static image_path %}"
+                        src="{{ martial_art.image.url }}"
                         alt="{{ martial_art.name }}"
                         width="400"
                 >
-            {% endwith %}
+            {% else %}
+                {% with image_path=martial_art.name|martial_art_image %}
+                    <img
+                            src="{% static image_path %}"
+                            alt="{{ martial_art.name }}"
+                            width="400"
+                    >
+                {% endwith %}
+            {% endif %}
 
             <p>{{ martial_art.description }}</p>
         </article>

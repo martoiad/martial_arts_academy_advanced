@@ -36,6 +36,10 @@ class EventCreateView(PermissionRequiredMixin, CreateView):
     success_url = reverse_lazy('event-list')
     permission_required = 'events.add_event'
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
 
 class EventUpdateView(PermissionRequiredMixin, UpdateView):
     model = Event
@@ -43,8 +47,24 @@ class EventUpdateView(PermissionRequiredMixin, UpdateView):
     success_url = reverse_lazy('event-list')
     permission_required = 'events.change_event'
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(owner=self.request.user)
+
 
 class EventDeleteView(PermissionRequiredMixin, DeleteView):
     model = Event
     success_url = reverse_lazy('event-list')
     permission_required = 'events.delete_event'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(owner=self.request.user)

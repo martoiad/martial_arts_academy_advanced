@@ -26,12 +26,14 @@
         {% endfor %}
     </ul>
 
-    {% if perms.events.change_event %}
-        <a href="{% url 'event-edit' object.pk %}">Edit</a>
-    {% endif %}
+    {% if user.is_superuser or user == object.owner %}
+        {% if perms.events.change_event %}
+            <a href="{% url 'event-edit' object.pk %}">Edit</a>
+        {% endif %}
 
-    {% if perms.events.delete_event %}
-        <a href="{% url 'event-delete' object.pk %}">Delete</a>
+        {% if perms.events.delete_event %}
+            <a href="{% url 'event-delete' object.pk %}">Delete</a>
+        {% endif %}
     {% endif %}
 
     <a href="{% url 'event-list' %}">Back to Events</a>

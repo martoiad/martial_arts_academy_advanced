@@ -26,6 +26,10 @@ class MartialArtCreateView(PermissionRequiredMixin, CreateView):
     success_url = reverse_lazy('martial-art-list')
     permission_required = 'martial_arts.add_martialart'
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
 
 class MartialArtUpdateView(PermissionRequiredMixin, UpdateView):
     model = MartialArt
@@ -33,8 +37,24 @@ class MartialArtUpdateView(PermissionRequiredMixin, UpdateView):
     success_url = reverse_lazy('martial-art-list')
     permission_required = 'martial_arts.change_martialart'
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(owner=self.request.user)
+
 
 class MartialArtDeleteView(PermissionRequiredMixin, DeleteView):
     model = MartialArt
     success_url = reverse_lazy('martial-art-list')
     permission_required = 'martial_arts.delete_martialart'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(owner=self.request.user)

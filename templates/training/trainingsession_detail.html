@@ -35,12 +35,14 @@
         {% endif %}
     {% endif %}
 
-    {% if perms.training.change_trainingsession %}
-        <a href="{% url 'training-edit' object.pk %}">Edit</a>
-    {% endif %}
+    {% if user.is_superuser or user == object.instructor %}
+        {% if perms.training.change_trainingsession %}
+            <a href="{% url 'training-edit' object.pk %}">Edit</a>
+        {% endif %}
 
-    {% if perms.training.delete_trainingsession %}
-        <a href="{% url 'training-delete' object.pk %}">Delete</a>
+        {% if perms.training.delete_trainingsession %}
+            <a href="{% url 'training-delete' object.pk %}">Delete</a>
+        {% endif %}
     {% endif %}
 
     {% if can_generate_report %}

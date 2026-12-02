@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from martial_arts.models import MartialArt
@@ -18,6 +19,12 @@ class TrainingSessionFormTests(TestCase):
         self.instructor = UserModel.objects.create_user(
             username='instructor',
         )
+
+        instructors_group = Group.objects.create(
+            name='Instructors',
+        )
+
+        self.instructor.groups.add(instructors_group)
 
         self.valid_data = {
             'title': 'Karate Training',

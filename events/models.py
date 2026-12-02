@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from martial_arts.models import MartialArt
@@ -34,6 +35,14 @@ class Event(models.Model):
 
     martial_arts = models.ManyToManyField(
         MartialArt,
+    )
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='owned_events',
+        null=True,
+        blank=True,
     )
 
     def __str__(self):

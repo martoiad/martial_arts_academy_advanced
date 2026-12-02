@@ -7,7 +7,7 @@ from martial_arts.models import MartialArt
 class MartialArtBaseForm(forms.ModelForm):
     class Meta:
         model = MartialArt
-        fields = '__all__'
+        exclude = ['owner']
 
         labels = {
             'name': 'Martial Art',

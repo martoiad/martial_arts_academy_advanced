@@ -10,22 +10,32 @@
 {% block content %}
     <h2>{{ object.name }}</h2>
 
-    {% with image_path=object.name|martial_art_image %}
+    {% if object.image %}
         <img
-                src="{% static image_path %}"
+                src="{{ object.image.url }}"
                 alt="{{ object.name }}"
                 width="500"
         >
-    {% endwith %}
+    {% else %}
+        {% with image_path=object.name|martial_art_image %}
+            <img
+                    src="{% static image_path %}"
+                    alt="{{ object.name }}"
+                    width="500"
+            >
+        {% endwith %}
+    {% endif %}
 
     <p>{{ object.description }}</p>
 
-    {% if perms.martial_arts.change_martialart %}
-        <a href="{% url 'martial-art-edit' object.pk %}">Edit</a>
-    {% endif %}
+    {% if user.is_superuser or user == object.owner %}
+        {% if perms.martial_arts.change_martialart %}
+            <a href="{% url 'martial-art-edit' object.pk %}">Edit</a>
+        {% endif %}
 
-    {% if perms.martial_arts.delete_martialart %}
-        <a href="{% url 'martial-art-delete' object.pk %}">Delete</a>
+        {% if perms.martial_arts.delete_martialart %}
+            <a href="{% url 'martial-art-delete' object.pk %}">Delete</a>
+        {% endif %}
     {% endif %}
 
     <a href="{% url 'martial-art-list' %}">Back to Martial Arts</a>

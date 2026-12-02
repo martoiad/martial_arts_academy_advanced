@@ -16,7 +16,7 @@ from django.views.generic import (
     UpdateView,
 )
 
-from training.forms import TrainingSessionForm
+from training.forms import TrainingSessionForm, TrainingSessionEditForm
 from training.models import TrainingSession
 
 from django.core.exceptions import PermissionDenied
@@ -83,15 +83,31 @@ class TrainingSessionCreateView(PermissionRequiredMixin, CreateView):
 
 class TrainingSessionUpdateView(PermissionRequiredMixin, UpdateView):
     model = TrainingSession
-    form_class = TrainingSessionForm
+    form_class = TrainingSessionEditForm
     success_url = reverse_lazy('training-list')
     permission_required = 'training.change_trainingsession'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(instructor=self.request.user)
 
 
 class TrainingSessionDeleteView(PermissionRequiredMixin, DeleteView):
     model = TrainingSession
     success_url = reverse_lazy('training-list')
     permission_required = 'training.delete_trainingsession'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.request.user.is_superuser:
+            return queryset
+
+        return queryset.filter(instructor=self.request.user)
 
 
 class TrainingSessionJoinView(LoginRequiredMixin, View):

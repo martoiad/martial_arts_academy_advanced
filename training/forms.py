@@ -25,6 +25,15 @@ class TrainingSessionForm(forms.ModelForm):
             'capacity': 'Maximum number of students who can attend.',
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['instructor'].queryset = (
+            self.fields['instructor'].queryset.filter(
+                groups__name='Instructors'
+            )
+        )
+
     def clean(self):
         cleaned_data = super().clean()
 
@@ -38,3 +47,10 @@ class TrainingSessionForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+
+class TrainingSessionEditForm(TrainingSessionForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['instructor'].disabled = True
