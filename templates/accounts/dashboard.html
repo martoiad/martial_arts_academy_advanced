@@ -9,6 +9,8 @@
 
     <p>Welcome, {{ user.username }}.</p>
 
+    <p>Training Experience: {{ user.training_experience|default:"Not specified" }}</p>
+
     {% if is_instructor %}
         <h3>My Teaching Sessions</h3>
 

@@ -54,6 +54,11 @@ class MartialArtDeleteView(PermissionRequiredMixin, DeleteView):
     def get_queryset(self):
         queryset = super().get_queryset()
 
+        queryset = queryset.filter(
+            training_sessions__isnull=True,
+            curriculumitem__isnull=True,
+        )
+
         if self.request.user.is_superuser:
             return queryset
 

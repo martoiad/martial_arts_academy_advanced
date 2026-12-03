@@ -11,7 +11,6 @@ class TrainingSessionSerializer(serializers.ModelSerializer):
             'title',
             'martial_art',
             'instructor',
-            'attendees',
             'date',
             'start_time',
             'end_time',
@@ -20,12 +19,12 @@ class TrainingSessionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             'instructor',
-            'attendees',
         ]
 
     def validate(self, attrs):
         start_time = attrs.get('start_time')
         end_time = attrs.get('end_time')
+        capacity = attrs.get('capacity')
 
         if self.instance:
             start_time = start_time or self.instance.start_time
@@ -37,5 +36,13 @@ class TrainingSessionSerializer(serializers.ModelSerializer):
                     'end_time': 'End time must be later than start time.'
                 }
             )
+
+        if self.instance and capacity is not None:
+            if capacity < self.instance.attendees.count():
+                raise serializers.ValidationError(
+                    {
+                        'capacity': 'Capacity cannot be lower than the number of registered attendees.'
+                    }
+                )
 
         return attrs

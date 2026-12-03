@@ -38,7 +38,7 @@
                 {% endwith %}
             {% endif %}
 
-            <p>{{ martial_art.description }}</p>
+            <p>{{ martial_art.description|truncatewords:30 }}</p>
         </article>
     {% empty %}
         <p>No martial arts have been added yet.</p>

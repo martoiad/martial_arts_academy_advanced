@@ -34,7 +34,11 @@
         {% endif %}
 
         {% if perms.martial_arts.delete_martialart %}
-            <a href="{% url 'martial-art-delete' object.pk %}">Delete</a>
+            {% if object.training_sessions.exists or object.curriculumitem_set.exists %}
+                <p>This martial art cannot be deleted while it has associated training sessions or curriculum items.</p>
+            {% else %}
+                <a href="{% url 'martial-art-delete' object.pk %}">Delete</a>
+            {% endif %}
         {% endif %}
     {% endif %}
 

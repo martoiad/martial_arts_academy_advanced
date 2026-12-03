@@ -29,6 +29,10 @@ from celery import current_app
 from django.contrib import messages
 from django.conf import settings
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 class TrainingSessionListView(ListView):
     model = TrainingSession
@@ -68,7 +72,11 @@ class TrainingSessionDetailView(DetailView):
                     if context['report_status'] == 'SUCCESS':
                         context['attendance_report'] = task.result
 
+
                 except Exception:
+
+                    logger.exception('Unable to retrieve attendance report.')
+
                     context['report_status'] = 'UNAVAILABLE'
 
         return context
@@ -79,6 +87,10 @@ class TrainingSessionCreateView(PermissionRequiredMixin, CreateView):
     form_class = TrainingSessionForm
     success_url = reverse_lazy('training-list')
     permission_required = 'training.add_trainingsession'
+
+    def form_valid(self, form):
+        form.instance.instructor = self.request.user
+        return super().form_valid(form)
 
 
 class TrainingSessionUpdateView(PermissionRequiredMixin, UpdateView):
@@ -173,11 +185,19 @@ class TrainingSessionReportView(LoginRequiredMixin, View):
         try:
             task = generate_attendance_report.delay(training_session.pk)
 
+
         except Exception:
+
+            logger.exception('Unable to generate attendance report.')
+
             messages.error(
+
                 request,
+
                 'Unable to generate attendance report. Please try again later.'
+
             )
+
             return redirect('training-detail', pk=pk)
 
         request.session[f'attendance_report_{request.user.pk}_{pk}'] = task.id
