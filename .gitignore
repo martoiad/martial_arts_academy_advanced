@@ -3,5 +3,9 @@
 __pycache__/
 *.pyc
 db.sqlite3
+
 # Uploaded media files
 /media/
+
+# Environment variables and secrets
+.env
