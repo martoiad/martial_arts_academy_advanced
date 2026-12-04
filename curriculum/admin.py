@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from curriculum.models import CurriculumItem
+
+
+admin.site.register(CurriculumItem)

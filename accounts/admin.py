@@ -4,4 +4,10 @@ from django.contrib.auth.admin import UserAdmin
 from accounts.models import CustomUser
 
 
-admin.site.register(CustomUser, UserAdmin)
+class CustomUserAdmin(UserAdmin):
+    fieldsets = UserAdmin.fieldsets + (
+        ('Training', {'fields': ('training_experience',)}),
+    )
+
+
+admin.site.register(CustomUser, CustomUserAdmin)

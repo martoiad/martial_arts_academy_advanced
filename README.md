@@ -47,11 +47,12 @@ This is the individual project for the SoftUni Django Advanced Regular Exam (Dec
 
 - Public lists and detail pages for academy content.
 - Full website CRUD (create, read, update, delete) for martial arts, events and training sessions, with ownership checks on editing and deletion.
-- Curriculum creation and browsing, organized by martial art, level and name.
+- Curriculum creation and browsing, organized by martial art, level and name; administrators can also edit and delete curriculum items through Django admin.
 - Events filtered by type: Seminar, Competition or Gala.
 - Training schedules ordered by date and start time, with available places and capacity checks.
 - Registration, login, POST-based logout and a private member dashboard showing training experience and joined or teaching sessions.
 - Edit Profile functionality allowing authenticated users to update or clear their own optional training experience.
+- Django admin registration for all five application models, including a Training section on the existing user edit page.
 - Image uploads for martial arts, with bundled static image fallbacks.
 - Django REST Framework API for training sessions with authenticated reads and restricted writes.
 - Celery tasks and Redis for background attendance reports.
@@ -235,7 +236,7 @@ On 4 December 2026, the application was cloned from GitHub into a separate PyCha
 
 The attendance report for the demonstration training session returned a capacity of 10, one registered student and nine available places. The existing Redis Cloud instance was reused with the original worker stopped; a new Redis subscription was not needed.
 
-This verification covers the cloned revision at the time of testing. The subsequent profile editing and form styling enhancements were implemented in the original project and checked manually, as described below. The full 16-test suite was rerun successfully in the original project after both enhancements (18.325 seconds). A clean local installation is not a public deployment verification.
+This verification covers the cloned revision at the time of testing. The subsequent profile editing and form styling enhancements were implemented in the original project and checked manually, as described below. The full 16-test suite was rerun successfully in the original project after both enhancements (18.325 seconds), and again after the two admin improvements described below (18.275 seconds). A clean local installation is not a public deployment verification.
 
 ## Run the application
 
@@ -343,7 +344,15 @@ The project contains five Django applications and five main application models. 
 | `events` | `Event` | Events, event type, date, location, optional guest, participating martial arts and owner |
 | `training` | `TrainingSession` | Sessions, instructor, attendees, schedule, capacity, API and attendance report tasks |
 
-`CustomUser` extends Django's `AbstractUser` and adds an optional `training_experience` choice field (Beginner, Intermediate, Advanced). The setting `AUTH_USER_MODEL` points to this model. The experience field can be changed through the authenticated profile editing view without requiring an additional database migration.
+`CustomUser` extends Django's `AbstractUser` and adds an optional `training_experience` choice field (Beginner, Intermediate, Advanced). The setting `AUTH_USER_MODEL` points to this model. The experience field can be changed through the authenticated profile editing view.
+
+### Django administration
+
+All five application models are registered in Django admin. Administrators can manage curriculum items through **Curriculum → Curriculum items**, including creating, editing and deleting records. The website continues to offer curriculum creation and browsing; instructor group permissions remain unchanged.
+
+`accounts/admin.py` defines `CustomUserAdmin` as a subclass of Django’s `UserAdmin`, extending its existing `fieldsets` with a **Training** section for `training_experience` on the user edit page. The standard admin user creation form is unchanged.
+
+On 4 December 2026, the admin curriculum creation workflow was verified by saving and reopening a Siu Nim Tao item, with editing fields and the Delete button visible. The Training section was verified with the existing Intermediate value displayed. Actual deletion and saving changes to existing records were not separately exercised in these checks. Neither admin configuration change requires a database migration.
 
 ### Relationships
 
@@ -557,7 +566,7 @@ python manage.py test --verbosity=2
 | `tests/training/test_api.py` | 3 | Authenticated read, student write denial, instructor creation |
 | **Total** | **16** | |
 
-All 16 tests passed in the development environment after the configuration improvements, in the separate clean installation on 4 December 2026 (19.251 seconds), and again in the original project after the profile editing and CSS improvements on the same day (18.325 seconds). The final regression run completed with `OK` and no failures or errors. Profile editing was manually checked for a successful update, dashboard display and anonymous login redirection; it does not have dedicated automated tests. The CSS changes were visually verified on the login, registration and training session forms. Django creates and destroys a separate temporary PostgreSQL test database; the configured PostgreSQL user needs database creation privileges. The tests do not require a live Celery worker or Redis connection. Stop unrelated workers before using a shared test environment. The suite does not measure percentage code coverage; the attendance-report workflow, ownership restrictions and capacity boundary behavior have also been manually checked.
+All 16 tests passed in the development environment after the configuration improvements, in the separate clean installation on 4 December 2026 (19.251 seconds), and again in the original project after the profile editing and CSS improvements on the same day (18.325 seconds). Following the registration of `CurriculumItem` in admin and the extension of `UserAdmin`, the final regression run completed all 16 tests in 18.275 seconds with `OK` and no failures or errors. The admin additions were checked manually; the automated suite has no dedicated tests for them. Profile editing was manually checked for a successful update, dashboard display and anonymous login redirection; it does not have dedicated automated tests. The CSS changes were visually verified on the login, registration and training session forms. Django creates and destroys a separate temporary PostgreSQL test database; the configured PostgreSQL user needs database creation privileges. The tests do not require a live Celery worker or Redis connection. Stop unrelated workers before using a shared test environment. The suite does not measure percentage code coverage; the attendance-report workflow, ownership restrictions and capacity boundary behavior have also been manually checked.
 
 ## Deployment status
 
@@ -588,9 +597,9 @@ No public deployment URL is claimed here. The local installation instructions ab
 
 ```text
 martial_arts_academy_advanced/
-├── accounts/                 # Custom user, registration, profile editing, dashboard, signals
+├── accounts/                 # Custom user, registration, profile editing, dashboard, signals, admin
 ├── martial_arts/             # Catalogue, forms, ownership, template filter
-├── curriculum/               # Curriculum models, creation and browsing
+├── curriculum/               # Curriculum models, creation, browsing and admin management
 ├── events/                   # Event management and filtering
 ├── training/                 # Scheduling, participation, API and Celery tasks
 ├── martial_arts_academy/      # Settings, root URLs, WSGI/ASGI and Celery app
