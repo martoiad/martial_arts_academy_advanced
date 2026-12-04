@@ -66,7 +66,11 @@ form {
 }
 
 input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
 input[type="date"],
+input[type="time"],
 select,
 textarea {
     box-sizing: border-box;

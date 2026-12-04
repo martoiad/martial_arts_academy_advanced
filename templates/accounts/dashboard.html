@@ -11,6 +11,10 @@
 
     <p>Training Experience: {{ user.training_experience|default:"Not specified" }}</p>
 
+    <p>
+        <a href="{% url 'profile-edit' %}">Edit Profile</a>
+    </p>
+
     {% if is_instructor %}
         <h3>My Teaching Sessions</h3>
 
